@@ -2,7 +2,7 @@
 
 An AI-powered contract intelligence system designed to analyze legal documents, identify potential contractual risks, and detect gaps between contract terms and organizational policies using Retrieval-Augmented Generation (RAG).
 
-## Problem Statement
+## Problem Statement:
 
 Organizations manage large volumes of legal documents, including vendor agreements, NDAs, employment contracts, and service agreements.
 
