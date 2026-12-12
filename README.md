@@ -10,6 +10,23 @@ Manually reviewing these documents is time-consuming and makes it difficult to c
 
 ContractIQ aims to simplify this process by transforming unstructured legal documents into searchable, explainable, and actionable contractual intelligence.
 
+
+## Why ContractIQ?
+
+Although enterprise Contract Lifecycle Management (CLM) platforms already provide contract automation and AI-powered analysis, developing ContractIQ offers an opportunity to explore the underlying engineering challenges involved in building reliable contract intelligence systems.
+
+Many organizations, particularly smaller teams and growing businesses, may not require the complexity or cost of a full-scale enterprise CLM platform. There is also value in having a focused, adaptable system for experimenting with contract analysis, evidence-backed retrieval, and organization-specific policy validation.
+
+ContractIQ focuses on the technical challenges behind these capabilities:
+
+- **Evidence-grounded retrieval:** Retrieving the exact contractual provisions supporting an answer rather than relying on unsupported LLM responses.
+- **Hybrid search:** Combining semantic understanding with keyword matching to improve the retrieval of legally significant terms.
+- **Explainable risk analysis:** Identifying potential contractual risks and providing supporting evidence for human review.
+- **Policy-specific compliance checks:** Comparing contractual obligations against configurable organizational policies.
+- **Retrieval evaluation:** Measuring retrieval relevance, answer faithfulness, and citation correctness instead of assuming that generated responses are accurate.
+
+The objective is not to recreate an entire enterprise CLM platform, but to develop a focused contract intelligence engine that demonstrates how modern information retrieval and language-model techniques can address practical document analysis challenges.
+
 ## Proposed Solution
 
 ContractIQ aims to provide an intelligent document analysis pipeline that can:
@@ -21,6 +38,7 @@ ContractIQ aims to provide an intelligent document analysis pipeline that can:
 - Identify potentially risky contractual clauses.
 - Compare contract terms against internal policies.
 - Detect meaningful changes between contract versions.
+
 
 ## Key Features
 
