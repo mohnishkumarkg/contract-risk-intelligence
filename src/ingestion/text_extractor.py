@@ -24,6 +24,49 @@ def extract_text_from_pdf(file_path):
 
             # Extract text blocks with layout information
             blocks = page.get_text("blocks")
+            page_dict = page.get_text("dict")
+
+            text_blocks = []
+            for block_index, block in enumerate(page_dict.get("blocks", [])):
+                if block.get("type") != 0:
+                    continue
+
+                lines = []
+                font_sizes = []
+                fonts = set()
+                for line in block.get("lines", []):
+                    spans = []
+                    line_text_parts = []
+                    for span in line.get("spans", []):
+                        text_part = span.get("text", "")
+                        line_text_parts.append(text_part)
+                        if span.get("size") is not None:
+                            font_sizes.append(float(span["size"]))
+                        if span.get("font"):
+                            fonts.add(span["font"])
+                        spans.append({
+                            "text": text_part,
+                            "bbox": list(span.get("bbox", [])),
+                            "font": span.get("font"),
+                            "size": span.get("size"),
+                            "flags": span.get("flags"),
+                        })
+                    lines.append({
+                        "text": "".join(line_text_parts),
+                        "bbox": list(line.get("bbox", [])),
+                        "spans": spans,
+                    })
+
+                text_blocks.append({
+                    "block_index": block_index,
+                    "reading_order": len(text_blocks),
+                    "bbox": list(block.get("bbox", [])),
+                    "text": "\n".join(line["text"] for line in lines),
+                    "block_type": 0,
+                    "font_sizes": font_sizes,
+                    "fonts": sorted(fonts),
+                    "lines": lines,
+                })
 
             # Count images on the page
             images = page.get_images(full=True)
@@ -66,7 +109,10 @@ def extract_text_from_pdf(file_path):
                     "block_count": block_count,
                     "image_count": image_count,
                     "extraction_status": status,
-                    "warnings": warnings
+                    "warnings": warnings,
+                    "page_width": float(page.rect.width),
+                    "page_height": float(page.rect.height),
+                    "text_blocks": text_blocks
                 }
             })
 

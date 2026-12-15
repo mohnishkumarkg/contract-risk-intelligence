@@ -6,20 +6,34 @@ from src.preprocessing.whitespace_cleaner import normalize_whitespace
 from src.preprocessing.line_cleaner import clean_blank_lines
 from src.preprocessing.header_footer_cleaner import remove_repeated_lines
 from src.preprocessing.structure_validator import validate_preservation
+from src.preprocessing.layout_analyzer import analyze_layout
 
 
 def preprocess_contract(pages, source):
 
-    # Step 1: Remove recurring headers and footers
-    pages = remove_repeated_lines(pages)
+    # Preserve each page's extracted text before layout cleaning.
+    extracted_pages = [
+        {
+            **page,
+            "original_text": page.get("original_text", page["text"]),
+            "metadata": {
+                **page.get("metadata", {}),
+            },
+        }
+        for page in pages
+    ]
+
+    # Step 1: Remove sufficiently confident recurring headers and footers.
+    pages = remove_repeated_lines(extracted_pages)
+    pages = analyze_layout(pages)
 
     processed_pages = []
 
     # Step 2: Process each page
     for page in pages:
 
-        original_text = page["text"]
-        text = original_text
+        original_text = page.get("original_text", page["text"])
+        text = page["text"]
 
         # Unicode normalization
         text, unicode_report = normalize_unicode(
@@ -42,9 +56,23 @@ def preprocess_contract(pages, source):
         # Blank-line cleanup
         text = clean_blank_lines(text)
 
+        # Compare cleaned text against body text; intentional header/footer removals
+        # are excluded from accidental-loss detection.
+        removed_lines = page.get("metadata", {}).get(
+            "removed_header_footer_lines",
+            [],
+        )
+        body_original_text = original_text
+        for removed_line in removed_lines:
+            body_original_text = "\n".join(
+                line
+                for line in body_original_text.splitlines()
+                if line.strip() != removed_line.strip()
+            )
+
         # Legal structure preservation check
         preservation_report = validate_preservation(
-            original_text,
+            body_original_text,
             text
         )
 
@@ -66,6 +94,14 @@ def preprocess_contract(pages, source):
                 preservation_failed
                 or bool(unicode_report["anomaly_count"])
                 or bool(artifact_report["removed_count"])
+                or page.get("metadata", {}).get("layout_analysis", {}).get(
+                    "manual_table_review_required",
+                    False,
+                )
+                or page.get("metadata", {}).get("layout_analysis", {}).get(
+                    "manual_layout_review_required",
+                    False,
+                )
                 or page.get("metadata", {}).get("extraction_status")
                 in ("ocr_required", "review_required")
             )

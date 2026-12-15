@@ -1,0 +1,47 @@
+[
+    {
+        "chunk_size": 800,
+        "overlap": 0,
+        "overlap_ratio": 0.0,
+        "total_chunks": 41,
+        "average_chunk_length": 692.07,
+        "minimum_chunk_length": 78,
+        "maximum_chunk_length": 800
+    },
+    {
+        "chunk_size": 800,
+        "overlap": 80,
+        "overlap_ratio": 0.1,
+        "total_chunks": 46,
+        "average_chunk_length": 681.2,
+        "minimum_chunk_length": 150,
+        "maximum_chunk_length": 800
+    },
+    {
+        "chunk_size": 800,
+        "overlap": 160,
+        "overlap_ratio": 0.2,
+        "total_chunks": 50,
+        "average_chunk_length": 698.7,
+        "minimum_chunk_length": 189,
+        "maximum_chunk_length": 796
+    },
+    {
+        "chunk_size": 800,
+        "overlap": 240,
+        "overlap_ratio": 0.3,
+        "total_chunks": 56,
+        "average_chunk_length": 708.12,
+        "minimum_chunk_length": 311,
+        "maximum_chunk_length": 800
+    },
+    {
+        "chunk_size": 800,
+        "overlap": 400,
+        "overlap_ratio": 0.5,
+        "total_chunks": 79,
+        "average_chunk_length": 710.09,
+        "minimum_chunk_length": 301,
+        "maximum_chunk_length": 797
+    }
+]

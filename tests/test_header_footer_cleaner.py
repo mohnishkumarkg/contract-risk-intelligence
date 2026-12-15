@@ -23,6 +23,64 @@ def make_page(page_number, header, middle, footer):
 
 
 class TestHeaderFooterCleaner:
+    def make_layout_page(self, page_number, header, body, footer, height=100):
+        return {
+            "page_number": page_number,
+            "text": f"{header}\n{body}\n{footer}",
+            "metadata": {
+                "page_width": 200,
+                "page_height": height,
+                "text_blocks": [
+                    {"text": header, "bbox": [20, 5, 180, 12], "font_sizes": [10], "fonts": ["Arial"]},
+                    {"text": body, "bbox": [20, 40, 180, 55], "font_sizes": [10], "fonts": ["Arial"]},
+                    {"text": footer, "bbox": [20, 92, 180, 98], "font_sizes": [8], "fonts": ["Arial"]},
+                ],
+            },
+        }
+
+    def test_coordinate_layout_removes_repeated_header_and_footer(self):
+        pages = [
+            self.make_layout_page(number, "ACME Contract", f"Page {number} body", "Page {number} of 20")
+            for number in range(1, 4)
+        ]
+
+        cleaned = remove_repeated_lines(pages)
+
+        assert all("ACME Contract" not in page["text"] for page in cleaned)
+        assert all(page["metadata"]["removed_header_footer_blocks"] for page in cleaned)
+
+    def test_variable_page_numbers_are_normalized_for_matching(self):
+        pages = [
+            self.make_layout_page(
+                number,
+                "ACME Contract",
+                f"Body on page {number}",
+                f"Page {number} of 20",
+                height=100,
+            )
+            for number in range(1, 4)
+        ]
+
+        cleaned = remove_repeated_lines(
+            pages,
+            text_similarity_threshold=0.80,
+        )
+
+        assert all("Page " not in page["text"].splitlines()[-1] for page in cleaned)
+
+    def test_repeated_middle_clause_is_never_a_header_candidate(self):
+        clause = "Section 8 shall survive termination."
+        page = self.make_layout_page(1, "Header", clause, "Footer")
+        page["metadata"]["text_blocks"][1] = {
+            "text": clause,
+            "bbox": [20, 45, 180, 55],
+            "font_sizes": [10],
+            "fonts": ["Arial"],
+        }
+        cleaned = remove_repeated_lines([page, self.make_layout_page(2, "Header", clause, "Footer")])
+
+        assert all(clause in item["text"] for item in cleaned)
+
     def test_removes_repeated_headers_and_footers_from_page_boundaries(self):
         pages = [
             make_page(number, "ACME AGREEMENT", [f"unique body {number}"], "Page footer")

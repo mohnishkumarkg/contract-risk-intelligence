@@ -144,7 +144,7 @@ class TestPreprocessContract:
 
         for page in processed:
             assert page["metadata"]["removed_header_footer_lines"] == [header, footer]
-            assert header not in page["original_text"]
+            assert header in page["original_text"]
             assert footer not in page["text"]
             assert "preservation_report" in page["metadata"]
             assert not page["metadata"]["preservation_failed"]

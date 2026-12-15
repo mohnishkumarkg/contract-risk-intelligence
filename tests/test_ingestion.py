@@ -15,13 +15,16 @@ class TestPdfTextExtraction:
         assert set(pages[0]) == {"page_number", "text", "metadata"}
         assert pages[0]["page_number"] == 1
         assert "The supplier shall provide services." in pages[0]["text"]
-        assert pages[0]["metadata"] == {
-            "text_length": len(pages[0]["text"].strip()),
-            "block_count": 1,
-            "image_count": 0,
-            "extraction_status": "review_required",
-            "warnings": ["Very little text extracted"],
-        }
+        assert pages[0]["metadata"]["text_length"] == len(pages[0]["text"].strip())
+        assert pages[0]["metadata"]["block_count"] == 1
+        assert pages[0]["metadata"]["image_count"] == 0
+        assert pages[0]["metadata"]["extraction_status"] == "review_required"
+        assert pages[0]["metadata"]["warnings"] == ["Very little text extracted"]
+        assert pages[0]["metadata"]["page_width"] > 0
+        assert pages[0]["metadata"]["page_height"] > 0
+        assert len(pages[0]["metadata"]["text_blocks"]) == 1
+        assert pages[0]["metadata"]["text_blocks"][0]["text"]
+        assert len(pages[0]["metadata"]["text_blocks"][0]["bbox"]) == 4
 
     def test_extracts_multiple_pages_with_one_based_page_numbers(self, pdf_factory):
         pdf_path = pdf_factory(
